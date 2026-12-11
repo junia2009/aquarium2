@@ -16,6 +16,7 @@ import { setupUI } from './ui.js';
 import { UnderwaterAudio } from './audio.js';
 import { UnderwaterScatter } from './postfx.js';
 import { PortalWarp } from './transition.js';
+import { countZone } from './analytics.js';
 
 // ================= 基盤 =================
 const canvas = document.getElementById('stage');
@@ -140,6 +141,11 @@ function enterZone(key, { moveCamera = true } = {}) {
     diveCam.lookAt(zone.def.camera.look);
   }
   ui.setZone(zone.def);
+  // アクセス集計。ゾーンの出入りはここ一箇所に集まっているので、
+  // 数え漏れも二重計上も起きない。
+  // 上の `if (active === zone) return zone;` で早期に抜けるので、
+  // 同じゾーンへ入り直しても増えない
+  countZone(key, zone.def.name);
   return zone;
 }
 
